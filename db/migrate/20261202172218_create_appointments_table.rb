@@ -5,7 +5,7 @@ class CreateAppointmentsTable < ActiveRecord::Migration[8.1]
       t.references :professional, null: false, foreign_key: true
       t.datetime :start_at, null: false
       t.datetime :end_at, null: false
-      t.string :status, null: false, default: "scheduled"
+      t.integer :status, null: false, default: 0
 
       t.timestamps
     end
