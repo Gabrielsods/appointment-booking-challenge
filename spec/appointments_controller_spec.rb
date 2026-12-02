@@ -1,11 +1,11 @@
 require "rails_helper"
 
 RSpec.describe AppointmentsController, type: :controller do
-  describe "GET #index" do
-    let(:user) { User.create!(name: "Test User", email: "test@example.com") }
-    let(:professional) { Professional.create!(name: "Test Professional", email: "test_professional@example.com") }
-    let(:appointment) { Appointment.create!(start_at: Time.now + 1.hour, end_at: Time.now + 2.hour, user: user, professional: professional) }
+  let(:user) { User.create!(name: "Test User", email: "test@example.com") }
+  let(:professional) { Professional.create!(name: "Test Professional", email: "test_professional@example.com") }
+  let(:appointment) { Appointment.create!(start_at: (Time.now + 1.hour).floor, end_at: (Time.now + 2.hour).floor, user: user, professional: professional) }
 
+  describe "GET #index" do
     before { appointment }
 
     it "returns a successful response" do
@@ -31,8 +31,6 @@ RSpec.describe AppointmentsController, type: :controller do
   end
 
   describe "POST #create" do
-    let(:user) { User.create!(name: "Test User", email: "test@example.com") }
-    let(:professional) { Professional.create!(name: "Test Professional", email: "test_professional@example.com") }
     let(:valid_attributes) { { start_at: Time.now + 1.hour, end_at: Time.now + 2.hours, user_id: user.id, professional_id: professional.id } }
 
     it "creates a new appointment" do
@@ -84,7 +82,7 @@ RSpec.describe AppointmentsController, type: :controller do
     end
 
     describe "with valid blocked time slot" do
-      let!(:appointment) { Appointment.create!(start_at: Time.now + 3.hours, end_at: (Time.now + 4.hours).floor, user: user, professional: professional) }
+      before { appointment }
       it "returns a created status" do
         post :create, params: { appointment: { start_at: appointment.end_at, end_at: appointment.end_at + 1.hour, user_id: user.id, professional_id: professional.id } }
         expect(response).to have_http_status(:created)
@@ -92,7 +90,9 @@ RSpec.describe AppointmentsController, type: :controller do
     end
 
     describe "allow user to book in cancelled free slot" do
-      let!(:appointment) { Appointment.create!(start_at: Time.now + 1.hour, end_at: Time.now + 2.hours, user: user, professional: professional, status: "cancelled") }
+      before do
+        appointment.update!(status: "cancelled")
+      end
       it "returns a created status" do
         post :create, params: { appointment: { start_at: Time.now + 1.hour, end_at: Time.now + 2.hours, user_id: user.id, professional_id: professional.id } }
         expect(response).to have_http_status(:created)
@@ -101,9 +101,7 @@ RSpec.describe AppointmentsController, type: :controller do
   end
 
   describe "GET #show" do
-    let(:user) { User.create!(name: "Test User", email: "test@example.com") }
-    let(:professional) { Professional.create!(name: "Test Professional", email: "test_professional@example.com") }
-    let(:appointment) { Appointment.create!(start_at: Time.now + 1.hour, end_at: Time.now + 2.hours, user: user, professional: professional) }
+    before { appointment }
 
     it "returns the requested appointment" do
       get :show, params: { id: appointment.id }
@@ -120,9 +118,7 @@ RSpec.describe AppointmentsController, type: :controller do
   end
 
   describe "PATCH #cancel" do
-    let(:user) { User.create!(name: "Test User", email: "test@example.com") }
-    let(:professional) { Professional.create!(name: "Test Professional", email: "test_professional@example.com") }
-    let(:appointment) { Appointment.create!(start_at: Time.now + 1.hour, end_at: Time.now + 2.hours, user: user, professional: professional) }
+    before { appointment }
 
     it "cancels the appointment" do
       patch :cancel, params: { id: appointment.id }
